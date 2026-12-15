@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Growly — Hábitos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══════ HEADER ═══════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <i class="fas fa-seedling logo-icon"></i>
+      <span>Growly</span>
+    </a>
+
+    <nav class="nav">
+      <a href="index.html" class="nav-link">
+        <i class="fas fa-calendar-check"></i>
+        <span>Tracker</span>
+      </a>
+      <a href="habits.html" class="nav-link active">
+        <i class="fas fa-list-check"></i>
+        <span>Hábitos</span>
+      </a>
+      <a href="goals.html" class="nav-link">
+        <i class="fas fa-bullseye"></i>
+        <span>Metas</span>
+      </a>
+    </nav>
+
+    <button class="btn-cta" onclick="openCreateModal()">
+      <i class="fas fa-plus"></i>
+      <span>Novo Hábito</span>
+    </button>
+  </div>
+</header>
+
+<!-- ═══════ MAIN ═════════════════════════════════════════════ -->
+<main class="page-main">
+
+  <div class="page-header">
+    <div class="page-title">
+      <i class="fas fa-list-check"></i>
+      <div>
+        <h1>Meus Hábitos</h1>
+        <p>Gerencie, configure e acompanhe seus hábitos</p>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" class="search-input"
+          placeholder="Buscar hábito..."
+          oninput="onSearch(this.value)">
+      </div>
+      <button class="btn btn-primary" onclick="openCreateModal()">
+        <i class="fas fa-plus"></i> Novo Hábito
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats strip -->
+  <div id="habits-stats" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px"></div>
+
+  <!-- Cards grid -->
+  <div class="cards-grid" id="habits-grid">
+    <!-- Rendered by JS -->
+  </div>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/habits.js"></script>
+<script>
+  // Render quick stats
+  document.addEventListener('DOMContentLoaded', () => {
+    const habits = GrowlyData.getHabits();
+    const statsEl = document.getElementById('habits-stats');
+    const cards = [
+      { icon:'fa-seedling',   label:'Total de hábitos',   val: habits.length,                                 color:'var(--primary)' },
+      { icon:'fa-calendar-days', label:'Diários',             val: habits.filter(h=>h.activeDays.length===7).length, color:'var(--green)' },
+      { icon:'fa-medal',      label:'Com metas vinculadas',val: habits.filter(h=>h.goalId).length,            color:'var(--gold)' },
+    ];
+    statsEl.innerHTML = cards.map(c => `
+      <div style="
+        display:flex;align-items:center;gap:10px;
+        background:var(--card);border-radius:var(--r-lg);
+        padding:12px 18px;border:1px solid var(--border);
+        box-shadow:var(--sh-sm);flex:1;min-width:150px">
+        <i class="fas ${c.icon}" style="font-size:1.2rem;color:${c.color}"></i>
+        <div>
+          <div style="font-size:1.3rem;font-weight:800;line-height:1">${c.val}</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px">${c.label}</div>
+        </div>
+      </div>`).join('');
+  });
+</script>
+
+</body>
+</html>
