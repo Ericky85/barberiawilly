@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Primary Meta Tags -->
+  <title>BarberiaWiLLY</title>
+  <meta name="title" content="BarberiaWiLLY">
+  <meta name="description" content="Um salão exclusivo em São Paulo, especializado em tratamentos naturais.">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://matheuscostadesign.github.io/nlw6-beauty-salon/">
+  <meta property="og:title" content="BeautySalon">
+  <meta property="og:description" content="Um salão exclusivo em São Paulo, especializado em tratamentos naturais.">
+  <meta property="og:image"
+    content="https://raw.githubusercontent.com/matheuscostadesign/nlw6-beauty-salon/main/assets/.github/open-graph.png">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://matheuscostadesign.github.io/nlw6-beauty-salon/">
+  <meta property="twitter:title" content="BeautySalon">
+  <meta property="twitter:description"
+    content="Um salão exclusivo em São Paulo, especializado em tratamentos naturais.">
+  <meta property="twitter:image"
+    content="https://raw.githubusercontent.com/matheuscostadesign/nlw6-beauty-salon/main/assets/.github/open-graph.png">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="libs/swiper-bundle.min.css" />
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Icons (icomoon.io) -->
+  <link rel="stylesheet" href="assets/fonts/style.css">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Poppins:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Favicons -->
+  <link rel="shortcut icon" href="assets/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+  <meta name="msapplication-TileColor" content="#69B99D">
+  <meta name="theme-color" content="#69B99D">
+  
+  <!-- atendimento por horario abre as 8h inicio -->
+  <style>
+    /* Estilo base do botão */
+    .btn-atendimento {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      font-weight: bold;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-atendimento:hover {
+      opacity: 0.9;
+      transform: scale(1.02);
+    }
+
+    /* Cores para Aberto e Fechado */
+    .status-aberto {
+      background-color: #25D366; /* Verde */
+    }
+
+    .status-fechado {
+      background-color: #d9534f; /* Vermelho */
+    }
+
+    /* Bolinha indicadora de status */
+    .indicador {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #ffffff;
+    }
+
+    .status-aberto .indicador {
+      box-shadow: 0 0 8px #ffffff;
+    }
+  </style>
+  <!-- atendimento por horario abre as 8h fim -->
+
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header id="header">
+    <nav class="container">
+      <a class="logo" href="#">Barberia<span>WiLLY</span>.</a>
+      <div class="menu">
+        <ul class="grid">
+          <li><a class="title" href="#home">Início</a></li>
+          <li><a class="title" href="#about">Sobre</a></li>
+          <li><a class="title" href="#services">Serviços</a></li>
+          <li><a class="title" href="#testimonials">Profissão</a></li>
+          <li><a class="title" href="#contact">Contato</a></li>
+        </ul>
+      </div>
+      <div class="toggle icon-menu"></div>
+      <div class="toggle icon-close"></div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Home -->
+    <section class="section" id="home">
+      <div class="container grid">
+        <div class="image">
+          <img src="assets/images/corte.png" alt="Mulher sorrindo penteando outra mulher">
+        </div>
+        <div class="text">
+          <h2 class="title">Sistema Agendamento de Serviços</h2>
+          <p>Sistema totalmente digital via satélite, que permite mais agilidade e segurança no atendimento ao cliente</p>
+		  
+		  <p>☰ Horário de Funcionamento</p>
+		  De Segunda a Sexta das 8h às 18h |
+		  Sábado das 8h às 17h e Domingo: Fechado
+		  <br>
+		  <br>
+		  <h5><img src="https://cdn-icons-png.flaticon.com/512/4887/4887773.png" alt="Clicar" style="width:32px;height:32px; vertical-align: middle;"> ABAIXO O NOSSO SITE DE SISTEMA <p style="font-family:Courier,fantasy;">
+		  <p>
+    <!-- Botão de horário por abre as 8h inicio -->
+  <button id="btnAtendimento" class="btn-atendimento" onclick="clicarAtendimento()">
+    <span class="indicador"></span>
+    <span id="textoStatus">Verificando horário...</span>
+  </button>
+
+  <script>
+    // ==========================================
+    // CONFIGURAÇÕES DE HORÁRIO E LINK
+    // ==========================================
+    const horaAbertura = 8;   // 08:00
+    const horaFechamento = 18; // 18:00
+    const abrirFimDeSemana = false; // mude para true se atender sábado e domingo
+    const linkWhatsApp = "Agendamento/agendar.html";
+    // ==========================================
+
+    let estaAberto = false;
+
+    function verificarHorario() {
+      const agora = new Date();
+      const horaAtual = agora.getHours();
+      const diaSemana = agora.getDay(); // 0 = Domingo, 6 = Sábado
+
+      const btn = document.getElementById("btnAtendimento");
+      const texto = document.getElementById("textoStatus");
+
+      // Verifica se é fim de semana (caso não atenda)
+      const isFimDeSemana = (diaSemana === 0 || diaSemana === 6);
+
+      if (!abrirFimDeSemana && isFimDeSemana) {
+        estaAberto = false;
+      } else if (horaAtual >= horaAbertura && horaAtual < horaFechamento) {
+        estaAberto = true;
+      } else {
+        estaAberto = false;
+      }
+
+      // Atualiza o visual do botão
+      if (estaAberto) {
+        btn.classList.remove("status-fechado");
+        btn.classList.add("status-aberto");
+        texto.innerText = `Agendar um horário aberto 
+		Clique para entrar`;
+      } else {
+        btn.classList.remove("status-aberto");
+        btn.classList.add("status-fechado");
+        texto.innerText = `Agendar um horário Fechado 
+		(Abre às ${horaAbertura}h)`;
+      }
+    }
+
+    function clicarAtendimento() {
+      if (estaAberto) {
+        // Abre o WhatsApp ou link desejado em nova aba
+        window.open(linkWhatsApp, "_blank");
+      } else {
+        // Aviso quando estiver fechado
+        alert(`Nosso agendar um horario está fechado no momento. Nosso horário é das ${horaAbertura}:00 às ${horaFechamento}:00.`);
+      }
+    }
+
+    // Executa assim que a página carrega e atualiza a cada 1 minuto
+    verificarHorario();
+    setInterval(verificarHorario, 60000);
+  </script>
+  <!-- Botão de horário por abre as 8h fim -->
+  
+        </div>
+      </div>
+    </section>
+
+    <!-- Divisor -->
+    <div class="divider-1"></div>
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="container grid">
+        <div class="image">
+          <img src="assets/images/images.png" alt="3 mulheres sorrinfo">
+        </div>
+        <div class="text">
+          <h2 class="title">Sobre nós</h2>
+          <p>Barberia WiLLY é um novo conceito de salão: um espaço aconchegante, alternativo, com uma postura ética,
+            onde se utilizam produtos que respeitam sua saúde
+            e a natureza.
+          </p>
+          <br>
+          <p>Um salão super slow beauty, com atendimento individualizado, ambiente muito calmo e com
+            muito papo-cabeça.</p>
+          <br>
+          <p>Imagem aqui não é tratada com futilidade. Se sentir bem faz parte da autoestima, e a imagem de cada um de
+            nós transmite uma mensagem. Essa mensagem deve estar de acordo com o que somos, deve nos representar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divisor -->
+    <div class="divider-2"></div>
+
+    <!-- Services -->
+    <section class="section" id="services">
+      <div class="container grid">
+        <header>
+          <h2 class="title">Serviços</h2>
+          <p class="subtitle">Com mais de 10 anos no mercado, o <strong>BarberiaWiLLY</strong> já conquistou clientes de
+            inúmeros países
+            com seus
+            tratamentos exclusivos e totalmente naturais</p>
+        </header>
+        <div class="cards grid">
+          <div class="card">
+		    <img src="assets/images/barba.png" alt="barba" style="width:110px;height:100px;"/>
+            <h3 class="title">Barba</h3>
+            <p>Terapia completa para couro cabeludo e fios, protegendo todos os tipos de cabelos, inclusive os longos e
+              finos.</p>
+          </div>
+          <div class="card">
+            <img src="assets/images/tesoura.png" alt="tesoura" style="width:110px;height:100px;"/>
+            <h3 class="title">Cortes</h3>
+            <p>A nossa equipe é repleta de profissionais renomados, famosos por lançarem tendências com cortes
+              diferenciados e clássicos.</p>
+          </div>
+          <div class="card">
+            <img src="assets/images/espuma.png" alt="espuma" style="width:110px;height:100px;"/>
+            <h3 class="title">Tratamentos</h3>
+            <p>O beautysalon conta com diversos tratamentos naturais e totalmente veganos, para qualquer tipo de cabelo.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divisor -->
+    <div class="divider-1"></div>
+
+    <!-- Testimonials -->
+    <section class="section" id="testimonials">
+      <div class="container">
+	  <center><img src="https://cdn-icons-png.flaticon.com/512/40/40599.png" alt="Profissionais" style="width:40px;height:40px;"> EQUIPE </center>
+      <center>A Barbearia oferece serviços profissionais de barbeiros certificados e com anos de experiência.</center>
+	  <br>
+        <header>
+          <h2 class="title">O Barbeiro é o profissional que já passou por aqui</h2>
+        </header>
+        <div class="testimonials swiper-container">
+          <div class="swiper-wrapper">
+            <div class="testimonial swiper-slide">
+              <blockquote>
+                <p>
+                  <span>&ldquo;</span>
+                  Sou barbeiro da Barbearia Will e tenho 5 anos de experiência profissional. Trabalho com dedicação, oferecendo serviços de qualidade,
+				  utilizando produtos profissionais e garantindo um atendimento qualificado e de excelência aos meus clientes.
+                </p>
+                <cite>
+                  <img src="assets/images/barbeiro1.png" alt="Foto de Wanessa Souza" style="width:150px;height:150px;"/>
+                  Willian Souza<br>
+				  Barbeiro Profissão
+                </cite>
+              </blockquote>
+            </div>
+
+            <div class="testimonial swiper-slide">
+              <blockquote>
+                <p>
+                  <span>&ldquo;</span>
+                  Sou barbeiro da Barbearia Will e tenho 5 anos de experiência profissional. Trabalho com dedicação, oferecendo serviços de qualidade,
+				  utilizando produtos profissionais e garantindo um atendimento qualificado e de excelência aos meus clientes.
+                </p>
+                <cite>
+                  <img src="assets/images/barbeiro2.jpg" alt="Foto de Alexandra Moreira" style="width:150px;height:150px;"/>
+                  Alexandre Moreira<br>
+				  Barbeiro Profissão
+                </cite>
+              </blockquote>
+            </div>
+
+            <div class="testimonial swiper-slide">
+              <blockquote>
+                <p>
+                  <span>&ldquo;</span>
+                  Sou barbeiro da Barbearia Will e tenho 5 anos de experiência profissional. Trabalho com dedicação, oferecendo serviços de qualidade,
+				  utilizando produtos profissionais e garantindo um atendimento qualificado e de excelência aos meus clientes.
+                </p>
+                <cite>
+                  <img src="assets/images/barbeiro3.jpg" alt="Foto de Franciele Siqueira" style="width:150px;height:150px;"/>
+                  Fabio Siqueira<br>
+				  Barbeiro Profissão
+                </cite>
+              </blockquote>
+            </div>
+          </div>
+          <!-- Pagination -->
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divisor -->
+    <div class="divider-2"></div>
+
+    <!-- Contact -->
+    <section class="section" id="contact">
+      <div class="container grid">
+        <div class="text">
+          <h2 class="title">Entre em contato com a gente!</h2>
+          <p>Entre em contato com a Beautysalon, queremos tirar suas dúvidas, ouvir suas críticas e sugestões.</p>
+          <a href="https://api.whatsapp.com/send?phone=+5517992143072&text=Vamos agendar um horário!" target="_blank"
+            class="button"><i class="icon-whatsapp"></i> Entrar em contato</a>
+        </div>
+        <div class="links">
+          <ul class="grid">
+            <li><i class="icon-phone"></i> 11 99845-6754</li>
+            <li><i class="icon-map-pin"></i> R. Amauri Souza, 346</li>
+            <li><i class="icon-mail"></i> contato@barberiawilly.com</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divisor -->
+    <div class="divider-1"></div>
+
+  </main>
+
+  <footer class="section">
+    <div class="container grid">
+      <div class="brand">
+        <a class="logo logo-alt" href="#home">Barberia<span>WiLLY</span>.</a>
+        <p>2026 BarberiaWiLLY.</p>
+        <p>Todos os direitos reservados.</p>
+      </div>
+      <div class="social">
+        <a href="#" target="_blank"><i class="icon-instagram"></i></a>
+        <a href="#" target="_blank"><i class="icon-facebook"></i></a>
+        <a href="#" target="_blank"><i class="icon-youtube"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <a href="#home" class="back-to-top"><i class="icon-arrow-up"></i></a>
+
+  <!-- Swiper / Scroll -->
+  <script src="libs/swiper-bundle.min.js"></script>
+  <!-- Scroll Reveal -->
+  <script src="libs/scrollreveal.min.js"></script>
+  <!-- Scripts -->
+  <script src="main.js"></script>
+
+</body>
+
+</html>
