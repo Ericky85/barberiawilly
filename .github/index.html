@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Agendamento - Regra 24h</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .card { border: 1px solid #ccc; padding: 15px; margin-bottom: 10px; border-radius: 8px; max-width: 400px; }
+    .btn-cancelar { background-color: #d9534f; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; }
+    .btn-cancelar:disabled { background-color: #cccccc; cursor: not-allowed; }
+    .aviso { color: #d9534f; font-size: 0.85em; margin-top: 5px; display: block; }
+  </style>
+</head>
+<body>
+
+  <h3>Meus Agendamentos</h3>
+  <div id="lista-agendamentos"></div>
+
+  <script>
+    // Exemplo de dados salvos (em formato ISO YYYY-MM-DD e HH:mm)
+    const agendamentos = [
+      { id: 1, cliente: "Ana Souza", servico: "Corte", data: "2026-12-15", hora: "18:00" }, // Menos de 24h (Bloqueado)
+      { id: 2, cliente: "Carlos Lima", servico: "Barba", data: "2026-12-18", hora: "10:00" }  // Mais de 24h (Liberado)
+    ];
+
+    const VINTE_QUATRO_HORAS_MS = 24 * 60 * 60 * 1000;
+
+    function podeCancelar(dataStr, horaStr) {
+      const agora = new Date();
+      const dataAgendamento = new Date(`${dataStr}T${horaStr}:00`);
+      const diferencaMs = dataAgendamento - agora;
+
+      // Retorna true apenas se faltar mais de 24 horas para o atendimento
+      return diferencaMs > VINTE_QUATRO_HORAS_MS;
+    }
+
+    function renderizarAgendamentos() {
+      const container = document.getElementById("lista-agendamentos");
+      container.innerHTML = "";
+
+      agendamentos.forEach((item) => {
+        const liberado = podeCancelar(item.data, item.hora);
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <strong>Cliente:</strong> ${item.cliente}<br>
+          <strong>Serviço:</strong> ${item.servico}<br>
+          <strong>Data/Hora:</strong> ${item.data.split('-').reverse().join('/')} às ${item.hora}<br><br>
+          <button 
+            class="btn-cancelar" 
+            ${!liberado ? "disabled" : ""} 
+            onclick="cancelarAgendamento(${item.id})">
+            Cancelar Agendamento
+          </button>
+          ${!liberado ? '<span class="aviso">Cancelamento indisponível (prazo mínimo de 24h atingido).</span>' : ''}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function cancelarAgendamento(id) {
+      if (confirm("Deseja realmente cancelar este horário?")) {
+        alert(`Agendamento #${id} cancelado com sucesso!`);
+        // Aqui você remove do localStorage ou envia a requisição para o Google Apps Script
+      }
+    }
+
+    renderizarAgendamentos();
+  </script>
+</body>
+</html>
+
