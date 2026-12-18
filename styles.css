@@ -1,9 +1,0 @@
-.calendar-7{position:absolute;width:376px;background-color:#34A56F;padding:8px}
-.calendar-7 .days{color:white;font:14px normal;width:100%;text-align:center;font-family:'Courier New'}
-.calendar-7 .days .calendar-7-day{display:inline-block;cursor:pointer;width:13%;height:55px;padding-top:8px;margin-bottom:8px}
-.calendar-7 .days .calendar-7-day:hover,.calendar-7 .days .calendar-7-day.active{background-color:#8FBC8F}
-.calendar-7 .hours,.calendar-7 .minutes{background-color:white;width:360px;height:162px;margin:0 auto;border-radius:4px}
-.calendar-7 .minutes{display:none;height:81px}
-.calendar-7 .calendar-7-hour,.calendar-7 .calendar-7-minute{float:left;display:inline-block;box-sizing:border-box;width:25%;font:14px normal;padding:4px;color:#4a4a4a;text-align:center;cursor:pointer}
-.calendar-7 .calendar-7-hour:hover,.calendar-7 .calendar-7-minute:hover,.calendar-7 .calendar-7-hour.active,.calendar-7 .active.calendar-7-minute{background-color:#4E9258;color:white;border-radius:3px}
-.calendar-7 .calendar-7-hour.disabled,.calendar-7 .disabled.calendar-7-minute{color:#333;background-color:#EDE6D6;cursor:not-allowed}
