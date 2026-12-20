@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base target="_top" />
+  <title>Agendamento WhatsApp</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f4f6f8;
+      color: #1f2937;
+    }
+    .card {
+      max-width: 440px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 16px; font-size: 20px; }
+    label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
+    input, select, button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 18px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #15803d; }
+    .msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .msg.erro { display: block; background: #fee2e2; color: #991b1b; }
+    .msg.ok { display: block; background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Agendar horário</h1>
+
+    <form id="formAgendamento">
+      <label for="nome">Seu nome</label>
+      <input id="nome" type="text" required placeholder="Ex.: Ana Silva" />
+
+      <label for="data">Data</label>
+      <input id="data" type="date" required />
+
+      <label for="hora">Horário</label>
+      <select id="hora" required>
+        <option value="">Selecione...</option>
+        <option value="09:00">09:00</option>
+        <option value="10:00">10:00</option>
+        <option value="11:00">11:00</option>
+        <option value="14:00">14:00</option>
+        <option value="15:00">15:00</option>
+        <option value="16:00">16:00</option>
+      </select>
+
+      <button type="submit">Confirmar e enviar no WhatsApp</button>
+    </form>
+
+    <div id="statusMsg" class="msg"></div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMERO = "5544998810733"; // Troque pelo DDI + DDD + número
+    const STORAGE_KEY = "horariosOcupados";
+
+    function obterHorariosOcupados() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function salvarHorariosOcupados(mapa) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(mapa));
+    }
+
+    function mostrarMensagem(texto, tipo) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = texto;
+      el.className = "msg " + tipo;
+    }
+
+    function abrirWhatsapp(texto) {
+      const url = `https://wa.me/5544998810733?text=${encodeURIComponent(texto)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function sincronizarComServidor() {
+      if (typeof google === "undefined" || !google.script || !google.script.run) return;
+      google.script.run
+        .withSuccessHandler((mapaServidor) => {
+          if (mapaServidor && typeof mapaServidor === "object") {
+            const atual = obterHorariosOcupados();
+            const mesclado = { ...atual };
+            Object.entries(mapaServidor).forEach(([data, horas]) => {
+              const setHoras = new Set([...(atual[data] || []), ...(horas || [])]);
+              mesclado[data] = Array.from(setHoras);
+            });
+            salvarHorariosOcupados(mesclado);
+          }
+        })
+        .obterOcupados();
+    }
+
+    document.getElementById("formAgendamento").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const nome = document.getElementById("nome").value.trim();
+      const data = document.getElementById("data").value;
+      const hora = document.getElementById("hora").value;
+      const horariosOcupados = obterHorariosOcupados();
+      const ocupadosNoDia = horariosOcupados[data] || [];
+
+      if (ocupadosNoDia.includes(hora)) {
+        const aviso = `Esse horário já está ocupado nessa data (${data} às ${hora}).`;
+        mostrarMensagem(aviso, "erro");
+        abrirWhatsapp(`${aviso} Gostaria de ver outro horário disponível.`);
+        return;
+      }
+
+      horariosOcupados[data] = [...ocupadosNoDia, hora];
+      salvarHorariosOcupados(horariosOcupados);
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run.registrarAgendamento({ nome, data, hora });
+      }
+
+      mostrarMensagem("Horário reservado! Abrindo WhatsApp...", "ok");
+      abrirWhatsapp(`Olá! Gostaria de confirmar meu agendamento: ${nome}, dia ${data} às ${hora}.`);
+    });
+
+    sincronizarComServidor();
+  </script>
+</body>
+</html>
